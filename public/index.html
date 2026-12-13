@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF1F0;--ink:#12262B;--mut:#5E7276;--line:#D5DEDD;--card:#fff;--teal:#0F766E;--teal2:#0B5A54;--amber:#B45309;--red:#B42318;--green:#15803D}
+*{box-sizing:border-box;margin:0}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+button,input,select,textarea{font:inherit}
+.hide{display:none!important}
+#login{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+#login .brand{background:var(--ink);color:#fff;padding:64px;display:flex;flex-direction:column;justify-content:center}
+#login .brand h1{font-size:56px;font-weight:800;letter-spacing:-2px}
+#login .brand p{color:#9FB6B4;max-width:34ch;margin-top:14px;line-height:1.6}
+#login form{padding:64px;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:440px}
+label{font-weight:700;font-size:13px;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.btn{background:var(--teal);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--teal2)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:13px}.btn.del{background:transparent;color:var(--red);border:1px solid #F1C5C0}
+.hint{font-size:13px;color:var(--mut);line-height:1.7}
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--ink);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+aside h2{font-size:22px;font-weight:800;padding:0 10px 18px}
+aside a{padding:10px;border-radius:8px;color:#B7CAC8;cursor:pointer;font-weight:500}
+aside a.on,aside a:hover{background:#1E3A40;color:#fff}
+aside .who{margin-top:auto;font-size:13px;color:#9FB6B4;padding:10px}
+main{padding:32px 40px;max-width:1100px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+h3{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stat b{font-size:30px;display:block}.stat span{color:var(--mut);font-size:13px}
+.stat.warn b{color:var(--red)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#F5F8F7;font-size:13px;color:var(--mut)}tr:last-child td{border-bottom:0}
+.tag{padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700;background:#E6EEED}
+.high{background:#FBE4E1;color:var(--red)}.medium{background:#FDEBD0;color:var(--amber)}.low{background:#DDEFE3;color:var(--green)}
+.done{background:#DDEFE3;color:var(--green)}.in_progress{background:#D7ECEA;color:var(--teal2)}.todo{background:#E6EEED}
+.late{color:var(--red);font-weight:700}
+.acts{display:flex;gap:6px}
+.empty{padding:40px;text-align:center;color:var(--mut);background:#fff;border:1px dashed var(--line);border-radius:10px}
+dialog{border:0;border-radius:12px;padding:24px;width:min(460px,92vw);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#12262B99}
+dialog h4{font-size:20px;margin-bottom:16px}
+.f{margin-bottom:12px}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px}
+.err{color:var(--red);font-size:13px;min-height:18px}
+@media(max-width:800px){#login{grid-template-columns:1fr}#login .brand,#login form{padding:32px}#app{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap}aside .who{display:none}main{padding:20px}table{display:block;overflow-x:auto}}
+</style></head><body>
+
+<div id="login">
+  <div class="brand"><h1>TaskVault</h1><p>Keep your team, their work and every deadline in one secure place.</p></div>
+  <form id="lf">
+    <h3>Sign in</h3>
+    <div><label for="em">Email</label><input id="em" type="email" value="admin@taskvault.com" required></div>
+    <div><label for="pw">Password</label><input id="pw" type="password" value="admin123" required></div>
+    <div class="err" id="lerr"></div>
+    <button class="btn">Sign in</button>
+    <p class="hint">Admin: admin@taskvault.com / admin123<br>Employee: rahim@taskvault.com / pass123</p>
+  </form>
+</div>
+
+<div id="app" class="hide">
+  <aside>
+    <h2>TaskVault</h2>
+    <a data-v="dashboard">Dashboard</a><a data-v="tasks">Tasks</a>
+    <a data-v="employees">Employees</a><a data-v="departments">Departments</a>
+    <div class="who"><div id="who"></div><button class="btn ghost sm" id="out" style="color:#fff;margin-top:8px">Sign out</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"><form id="df"><h4 id="dt"></h4><div id="dfields"></div><div class="err" id="derr"></div>
+  <div class="row"><button type="button" class="btn ghost" id="dcancel">Cancel</button><button class="btn">Save</button></div></form></dialog>
+<div id="toast" class="hide"></div>
+
+<script>
+let token = null, me = null, view = 'dashboard', depts = [], emps = [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isAdmin = () => me && me.role === 'admin';
+const label = s => s.replace('_', ' ');
+
+async function api(url, method = 'GET', body) {
+  const r = await fetch('/api' + url, { method,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Something went wrong');
+  return d;
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); setTimeout(() => t.classList.add('hide'), 2200); }
+
+// ---- login ----
+$('#lf').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('#em').value, password: $('#pw').value }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error);
+    token = d.token; me = d.user;
+    $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+    $('#who').textContent = me.name + ' (' + me.role + ')';
+    document.querySelectorAll('aside a').forEach(a => { if (!isAdmin() && ['employees','departments'].includes(a.dataset.v)) a.classList.add('hide'); });
+    go('dashboard');
+  } catch (err) { $('#lerr').textContent = err.message; }
+};
+$('#out').onclick = async () => { await api('/logout', 'POST'); location.reload(); };
+document.querySelectorAll('aside a').forEach(a => a.onclick = () => go(a.dataset.v));
+
+async function go(v) {
+  view = v;
+  document.querySelectorAll('aside a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  [depts, emps] = await Promise.all([api('/departments'), api('/employees')]);
+  ({ dashboard, tasks, employees, departments })[v]();
+}
+
+// ---- generic form dialog ----
+function openForm(title, fields, values, onSave) {
+  $('#dt').textContent = title; $('#derr').textContent = '';
+  $('#dfields').innerHTML = fields.map(f => {
+    const v = values[f.k] ?? '';
+    const input = f.type === 'select'
+      ? `<select name="${f.k}">${f.options.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(v) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`
+      : f.type === 'textarea' ? `<textarea name="${f.k}" rows="3">${esc(v)}</textarea>`
+      : `<input name="${f.k}" type="${f.type || 'text'}" value="${esc(v)}" ${f.req ? 'required' : ''}>`;
+    return `<div class="f"><label>${f.label}</label>${input}</div>`;
+  }).join('');
+  $('#df').onsubmit = async e => {
+    e.preventDefault();
+    try { await onSave(Object.fromEntries(new FormData($('#df')))); $('#dlg').close(); toast('Saved'); go(view); }
+    catch (err) { $('#derr').textContent = err.message; }
+  };
+  $('#dlg').showModal();
+}
+$('#dcancel').onclick = () => $('#dlg').close();
+const deptOpts = () => [['', 'No department'], ...depts.map(d => [d.id, d.name])];
+const empOpts = () => [['', 'Unassigned'], ...emps.map(e => [e.id, e.name])];
+
+// ---- views ----
+async function dashboard() {
+  const s = await api('/stats'), t = (await api('/tasks')).filter(x => x.status !== 'done').slice(0, 6);
+  $('#main').innerHTML = `<div class="top"><h3>Hello, ${esc(me.name.split(' ')[0])}</h3></div>
+  <div class="stats">
+    <div class="stat"><b>${s.total}</b><span>Total tasks</span></div>
+    <div class="stat"><b>${s.in_progress ?? 0}</b><span>In progress</span></div>
+    <div class="stat"><b>${s.done ?? 0}</b><span>Completed</span></div>
+    <div class="stat warn"><b>${s.overdue ?? 0}</b><span>Overdue</span></div>
+    ${isAdmin() ? `<div class="stat"><b>${s.employees}</b><span>Employees</span></div><div class="stat"><b>${s.departments}</b><span>Departments</span></div>` : ''}
+  </div><h3 style="font-size:18px;margin-bottom:10px">Up next</h3>${taskTable(t)}`;
+  bindTaskActions();
+}
+function taskTable(list) {
+  if (!list.length) return '<div class="empty">No tasks yet.</div>';
+  const today = new Date().toISOString().slice(0, 10);
+  return `<table><tr><th>Task</th><th>Assignee</th><th>Priority</th><th>Status</th><th>Due</th><th></th></tr>` +
+    list.map(t => `<tr><td><b>${esc(t.title)}</b><div class="hint">${esc(t.description)}</div></td><td>${esc(t.assignee || '-')}</td>
+    <td><span class="tag ${t.priority}">${t.priority}</span></td>
+    <td><select class="st" data-id="${t.id}">${['todo','in_progress','done'].map(s => `<option value="${s}" ${s === t.status ? 'selected' : ''}>${label(s)}</option>`).join('')}</select></td>
+    <td class="${t.status !== 'done' && t.due_date && t.due_date < today ? 'late' : ''}">${t.due_date || '-'}</td>
+    <td>${isAdmin() ? `<div class="acts"><button class="btn ghost sm" data-edit="${t.id}">Edit</button><button class="btn del sm" data-del="${t.id}">Delete</button></div>` : ''}</td></tr>`).join('') + '</table>';
+}
+let taskCache = [];
+function bindTaskActions() {
+  document.querySelectorAll('.st').forEach(s => s.onchange = async () => {
+    try { await api(`/tasks/${s.dataset.id}/status`, 'PATCH', { status: s.value }); toast('Status updated'); } catch (e) { toast(e.message); }
+  });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (confirm('Delete this task?')) { await api('/tasks/' + b.dataset.del, 'DELETE'); go(view); }
+  });
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => taskForm(taskCache.find(t => t.id == b.dataset.edit)));
+}
+function taskForm(t) {
+  const fields = [{ k: 'title', label: 'Title', req: 1 }, { k: 'description', label: 'Description', type: 'textarea' },
+    { k: 'assigned_to', label: 'Assign to', type: 'select', options: empOpts() },
+    { k: 'priority', label: 'Priority', type: 'select', options: ['low','medium','high'].map(x => [x, x]) },
+    { k: 'status', label: 'Status', type: 'select', options: ['todo','in_progress','done'].map(x => [x, label(x)]) },
+    { k: 'due_date', label: 'Due date', type: 'date' }];
+  openForm(t ? 'Edit task' : 'New task', fields, t || { priority: 'medium', status: 'todo' },
+    d => api(t ? '/tasks/' + t.id : '/tasks', t ? 'PUT' : 'POST', d));
+}
+async function tasks() {
+  taskCache = await api('/tasks');
+  $('#main').innerHTML = `<div class="top"><h3>Tasks</h3>${isAdmin() ? '<button class="btn" id="add">New task</button>' : ''}</div>${taskTable(taskCache)}`;
+  if (isAdmin()) $('#add').onclick = () => taskForm();
+  bindTaskActions();
+}
+function employees() {
+  $('#main').innerHTML = `<div class="top"><h3>Employees</h3><button class="btn" id="add">Add employee</button></div>
+  <table><tr><th>Name</th><th>Email</th><th>Position</th><th>Department</th><th>Role</th><th></th></tr>` +
+  emps.map(e => `<tr><td><b>${esc(e.name)}</b></td><td>${esc(e.email)}</td><td>${esc(e.position)}</td><td>${esc(e.department || '-')}</td>
+  <td><span class="tag">${e.role}</span></td><td><div class="acts"><button class="btn ghost sm" data-e="${e.id}">Edit</button><button class="btn del sm" data-d="${e.id}">Delete</button></div></td></tr>`).join('') + '</table>';
+  $('#add').onclick = () => empForm();
+  document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => empForm(emps.find(e => e.id == b.dataset.e)));
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+    if (!confirm('Delete this employee?')) return;
+    try { await api('/employees/' + b.dataset.d, 'DELETE'); go(view); } catch (e) { toast(e.message); }
+  });
+}
+function empForm(e) {
+  const fields = [{ k: 'name', label: 'Full name', req: 1 }, { k: 'email', label: 'Email', type: 'email', req: 1 },
+    { k: 'password', label: e ? 'New password (leave empty to keep)' : 'Password', type: 'password' },
+    { k: 'position', label: 'Position' }, { k: 'phone', label: 'Phone' },
+    { k: 'department_id', label: 'Department', type: 'select', options: deptOpts() },
+    { k: 'role', label: 'Role', type: 'select', options: [['employee', 'Employee'], ['admin', 'Admin']] }];
+  openForm(e ? 'Edit employee' : 'Add employee', fields, e || { role: 'employee' },
+    d => api(e ? '/employees/' + e.id : '/employees', e ? 'PUT' : 'POST', d));
+}
+function departments() {
+  $('#main').innerHTML = `<div class="top"><h3>Departments</h3><button class="btn" id="add">Add department</button></div>
+  <table><tr><th>Name</th><th>Employees</th><th></th></tr>` +
+  depts.map(d => `<tr><td><b>${esc(d.name)}</b></td><td>${d.employees}</td><td><div class="acts"><button class="btn ghost sm" data-e="${d.id}">Rename</button><button class="btn del sm" data-d="${d.id}">Delete</button></div></td></tr>`).join('') + '</table>';
+  const f = d => openForm(d ? 'Rename department' : 'Add department', [{ k: 'name', label: 'Name', req: 1 }], d || {},
+    v => api(d ? '/departments/' + d.id : '/departments', d ? 'PUT' : 'POST', v));
+  $('#add').onclick = () => f();
+  document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => f(depts.find(d => d.id == b.dataset.e)));
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+    if (confirm('Delete this department?')) { await api('/departments/' + b.dataset.d, 'DELETE'); go(view); }
+  });
+}
+</script></body></html>
